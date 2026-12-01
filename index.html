@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>招聘沟通脱敏工作台</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;color:#25372d;max-width:730px;margin:3rem auto;padding:0 1rem}
+textarea{display:block;width:100%;font:inherit;box-sizing:border-box}button{font:inherit;margin-top:1rem;padding:.5rem 1rem;color:white;background:#38634c;border:0}pre{white-space:pre-wrap;background:#ebf4ec;padding:1rem}
+</style>
+<h1>招聘沟通脱敏工作台</h1>
+<form><label>待检查的招聘消息<textarea required maxlength="1000" rows="5">您好，请确认面试时间。示例邮箱 demo@example.com。</textarea></label><button>脱敏并生成沟通稿</button></form>
+<div id="result" aria-live="polite"></div>
+<script>
+const form=document.querySelector("form"), result=document.querySelector("#result");
+form.onsubmit=async event=>{
+  event.preventDefault();result.textContent="处理中";
+  try{
+    const response=await fetch("/api/draft",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text:form.querySelector("textarea").value})});
+    if(!response.ok)throw Error("暂时无法生成");
+    const data=await response.json();result.replaceChildren();
+    for(const [title,value] of [["脱敏输入",data.masked_input],["沟通稿",data.draft]]){
+      const heading=document.createElement("h2");
+      const paragraph=document.createElement("pre");
+      heading.textContent=title;paragraph.textContent=value;result.append(heading,paragraph);
+    }
+  }catch(error){result.textContent=error.message;}
+};
+</script></html>
